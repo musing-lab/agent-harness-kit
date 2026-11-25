@@ -1,0 +1,67 @@
+# 工程とゲートの定義サンプル
+#
+# これは「サンプル」です。数値やコマンドは例として書かれています。
+# 自分のプロジェクトに合わせて、段階名・通過条件・実行コマンドを書き換えてください。
+#
+# 使い方：
+# - stages: 開発の工程と、各工程の通過条件（ゲート）を定義する
+# - slices: 計画（01-plan-template.md）のスライスごとに、各工程の状態を管理する
+#   状態は pending / in_progress / passed / blocked のいずれか
+# - エージェントは、現在のスライスの現在の工程だけを進め、
+#   通過条件を満たしたら状態を passed に更新してから次へ進む
+
+version: 1
+
+stages:
+  - id: plan_review
+    name: 計画レビュー
+    description: スライスの狙いと完了条件が、計画と合っているかを確認する
+    gate:
+      - 完了条件が「何が確認できたら完了か」の形で書かれている
+      - 範囲外（作らないもの）に踏み込んでいない
+
+  - id: implement
+    name: 実装
+    description: スライスの範囲内で実装する
+    gate:
+      - 実装が完了し、動作する状態になっている
+      - 計画にない変更を混ぜていない
+
+  - id: test
+    name: 機械検証
+    description: lint と UnitTest で機械的に確かめる
+    gate:
+      - lint がエラーなしで通る        # 例：コマンドはプロジェクトに合わせて設定
+      - UnitTest がすべて通る          # 例：既存テストの破壊がないことも含む
+    commands:                          # 例：実行コマンドの置き場所
+      lint: "<lint command>"
+      test: "<test command>"
+
+  - id: evaluate
+    name: 評価
+    description: 成果物が目的に近づいているかを、AI評価と人の確認で見る
+    gate:
+      - 評価シート（03-slice-evaluation.md）が記入されている
+      - 重大な申し送りが次スライスへ引き継がれている
+
+slices:
+  - id: slice-1
+    name: "<スライス名>"
+    stages:
+      plan_review: pending
+      implement: pending
+      test: pending
+      evaluate: pending
+
+  - id: slice-2
+    name: "<スライス名>"
+    stages:
+      plan_review: pending
+      implement: pending
+      test: pending
+      evaluate: pending
+
+# 運用メモ：
+# - blocked になったら、理由をこのファイルのコメントか評価シートに残す
+# - ゲートの条件を変えるときは、このファイルを更新し、変更理由を記録する
+#   （条件を緩めて進める場合は、特に理由を残す）
